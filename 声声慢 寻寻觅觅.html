@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>声声慢 - 李清照 - 诗词世界</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+        }
+
+        body {
+            color: #333;
+            background: #faf9f4;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cg fill-opacity='0.12'%3E%3Cpath fill='%238a2e2e' d='M800 800V400M350 350h900v900'/%3E%3Ccircle cx='1200' cy='200' r='200'/%3E%3Ccircle cx='300' cy='600' r='200'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(to bottom, #faf9f4 0%, #f5f1e8 100%);
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            line-height: 1.8;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        /* 字号切换变量 */
+        body.font-sm { font-size: 14px; }
+        body.font-md { font-size: 16px; }
+        body.font-lg { font-size: 18px; }
+
+        /* 入场特效（统一风格） */
+        .entry-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #faf9f4;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .entry-mask::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(154, 56, 56, 0.1), rgba(250, 249, 244, 0));
+            transform: translate(-50%, -50%);
+            animation: inkSpread 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes inkSpread {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 200vw; height: 200vw; opacity: 0; }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .header { transition-delay: 0.3s; }
+        .poetry-header { transition-delay: 0.6s; }
+        .poetry-content { transition-delay: 0.8s; }
+        .poetry-annotation { transition-delay: 1.0s; }
+        .poetry-translation { transition-delay: 1.1s; }
+        .poetry-appreciation { transition-delay: 1.2s; }
+        .author-info { transition-delay: 1.3s; }
+        .footer { transition-delay: 1.4s; }
+
+        /* 顶部导航栏（还原首页样式：logo左对齐，导航栏居中） */
+        .header {
+            background: rgba(250, 249, 244, 0.98);
+            border-bottom: 1px solid rgba(154, 56, 56, 0.2);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            /* 核心还原：logo左，导航居中，和首页一致 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 26px;
+            color: #9a3838;
+            font-weight: 500;
+            position: relative;
+            padding-left: 8px;
+            /* logo固定在左侧，不跟随导航移动 */
+            flex-shrink: 0;
+        }
+
+        .logo::after {
+            content: "✦";
+            color: #9a3838;
+            font-size: 16px;
+            margin-left: 8px;
+        }
+
+        .nav {
+            /* 核心：导航栏绝对居中，和首页样式完全一致 */
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 25px;
+            /* 保证导航不会超出容器 */
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: #555;
+            text-decoration: none;
+            font-size: 17px;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover {
+            color: #9a3838;
+            border-bottom: 2px solid #9a3838;
+        }
+
+        /* 功能工具栏 */
+        .tool-bar {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 15px;
+            background: #fff;
+            border: 1px solid #9a3838;
+            border-radius: 8px;
+            color: #9a3838;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        .function-tools {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .font-control {
+            display: flex;
+            gap: 5px;
+        }
+
+        .font-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .font-btn.active {
+            background: #9a3838;
+            color: #fff;
+            border-color: #9a3838;
+        }
+
+        .action-btn {
+            padding: 6px 15px;
+            background: #fff;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            border-color: #9a3838;
+            color: #9a3838;
+        }
+
+        /* 诗词详情核心容器 */
+        .poetry-container {
+            max-width: 800px;
+            margin: 30px auto 60px;
+            padding: 0 20px;
+        }
+
+        /* 诗词标题区 */
+        .poetry-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        .poetry-title {
+            font-size: 2.5em;
+            color: #9a3838;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .poetry-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .author-name {
+            position: relative;
+            padding: 0 10px;
+        }
+
+        .author-name::after {
+            content: "·";
+            position: absolute;
+            right: -10px;
+            top: 0;
+            color: #999;
+        }
+
+        .dynasty-tag {
+            padding: 3px 15px;
+            background: rgba(154, 56, 56, 0.05);
+            color: #9a3838;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        /* 诗词原文 */
+        .poetry-content {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 40px 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            text-align: center;
+            font-size: 1.3em;
+            line-height: 2;
+            color: #333;
+        }
+
+        .poetry-line {
+            margin-bottom: 10px;
+        }
+
+        .poetry-line:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 诗词注释/译文/赏析通用样式 */
+        .poetry-section {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #9a3838;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(154, 56, 56, 0.1);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: #9a3838;
+        }
+
+        /* 注释样式 */
+        .annotation-list {
+            list-style: none;
+        }
+
+        .annotation-item {
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .annotation-word {
+            font-weight: 600;
+            color: #9a3838;
+            margin-right: 10px;
+        }
+
+        /* 译文样式 */
+        .translation-content {
+            font-size: 1.1em;
+            color: #555;
+            line-height: 2;
+            text-indent: 2em;
+        }
+
+        /* 赏析样式 */
+        .appreciation-content {
+            font-size: 1.05em;
+            color: #444;
+            line-height: 2;
+        }
+
+        .appreciation-paragraph {
+            margin-bottom: 20px;
+            text-indent: 2em;
+        }
+
+        /* 作者信息 */
+        .author-info {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+        }
+
+        .author-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(120deg, #9a3838, #8a2e2e);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 30px;
+            box-shadow: 0 4px 10px rgba(154, 56, 56, 0.2);
+        }
+
+        .author-detail {
+            flex: 1;
+        }
+
+        .author-brief {
+            font-size: 1.05em;
+            color: #555;
+            line-height: 2;
+        }
+
+        /* 底部样式（统一风格） */
+        .footer {
+            background: rgba(250,249,244,0.95);
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            padding: 40px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .footer-seal {
+            width: 70px;
+            height: 70px;
+            border: 2px solid #9a3838;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #9a3838;
+            font-size: 16px;
+            transform: rotate(-6deg);
+            background: rgba(154,56,56,0.05);
+        }
+
+        .footer-text {
+            font-size: 15px;
+            color: #888;
+        }
+
+        /* 移动端适配（和首页保持一致） */
+        @media (max-width: 768px) {
+            .header-container {
+                /* 移动端：取消绝对定位，改为垂直布局 */
+                flex-direction: column;
+                gap: 15px;
+                padding: 10px 20px;
+            }
+
+            .nav {
+                /* 移动端还原默认布局，居中显示 */
+                position: static;
+                transform: none;
+                gap: 15px;
+                width: 100%;
+            }
+
+            .tool-bar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .function-tools {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .poetry-container {
+                padding: 0 15px;
+            }
+
+            .poetry-title {
+                font-size: 2em;
+            }
+
+            .poetry-content {
+                padding: 25px 15px;
+                font-size: 1.2em;
+            }
+
+            .poetry-section {
+                padding: 20px 15px;
+            }
+
+            .author-info {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .author-avatar {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="font-md">
+    <!-- 入场特效遮罩层 -->
+    <div class="entry-mask"></div>
+
+    <!-- 顶部导航（和首页完全一致：logo左，导航居中） -->
+    <header class="header fade-in">
+        <div class="header-container">
+            <div class="logo">诗词世界</div>
+            <nav class="nav">
+                <a href="首页.html">首页</a>
+                <a href="诗词专题.html">诗词专题</a>
+                <a href="分类筛选.html">分类筛选</a>
+                <a href="最近更新.html">最新更新</a>
+                <a href="个人创作.html">诗词创作</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 功能工具栏 -->
+    <div class="tool-bar">
+        <a href="javascript:history.back()" class="back-btn">← 返回上一页</a>
+        <div class="function-tools">
+            <div class="font-control">
+                <button class="font-btn" id="font-sm">小</button>
+                <button class="font-btn active" id="font-md">中</button>
+                <button class="font-btn" id="font-lg">大</button>
+            </div>
+            <button class="action-btn" id="read-btn">
+                <span>🔊</span> 朗读诗词
+            </button>
+        </div>
+    </div>
+
+    <!-- 诗词详情核心区域 -->
+    <div class="poetry-container">
+        <!-- 诗词标题区 -->
+        <div class="poetry-header fade-in">
+            <h1 class="poetry-title">声声慢·寻寻觅觅</h1>
+            </h1>
+            <div class="poetry-meta">
+                <div class="author-name">李清照</div>
+                <div class="dynasty-tag">宋朝</div>
+            </div>
+        </div>
+
+        <!-- 诗词原文 -->
+        <div class="poetry-content fade-in">
+            <div class="poetry-line">寻寻觅觅，冷冷清清，凄凄惨惨戚戚。</div>
+            <div class="poetry-line">乍暖还寒时候，最难将息。</div>
+            <div class="poetry-line">三杯两盏淡酒，怎敌他、晚来风急？</div>
+            <div class="poetry-line">雁过也，正伤心，却是旧时相识。</div>
+            <div class="poetry-line">满地黄花堆积，憔悴损，如今有谁堪摘？</div>
+            <div class="poetry-line">守着窗儿，独自怎生得黑？</div>
+            <div class="poetry-line">梧桐更兼细雨，到黄昏、点点滴滴</div>
+            <div class="poetry-line">这次第，怎一个愁字了得！</div>
+        </div>
+
+        <!-- 诗词注释 -->
+        <div class="poetry-section poetry-annotation fade-in">
+            <h2 class="section-title">注释</h2>
+            <ul class="annotation-list">
+                <li class="annotation-item">
+                    <span class="annotation-word">声声慢</span>：词牌名。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">寻寻觅觅</span>：心神不定，若有所失，四处寻找精神寄托。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">凄凄惨惨戚戚</span>：悲愁、哀伤、忧戚，极写愁苦之情。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">乍暖还寒</span>：忽暖忽冷，天气变化无常。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">将息</span>：调养、休息。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">敌</span>：抵挡、对付。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">黄花</span>：指菊花。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">憔悴损</span>：凋零枯萎。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">堪</span>：可以、能够。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">怎生</span>：怎么、怎样。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">次第</span>：光景、情形、状况。
+                </li>
+                <li class="annotation-item">
+                    <span class="annotation-word">了得</span>：概括得尽、说得完。
+                </li>
+            </ul>
+        </div>
+
+        <!-- 诗词译文 -->
+        <div class="poetry-section poetry-translation fade-in">
+            <h2 class="section-title">译文</h2>
+            <div class="translation-content">
+                我心神不宁，四处寻觅，只感到四周冷冷清清，内心凄凉悲切。天气忽暖忽冷的时候，最难调养休息。喝上三杯两盏淡酒，又怎能抵挡夜晚吹来的寒风？看到大雁飞过，正伤心不已，却认出那是从前认识的旧雁。
+                地上菊花凋零堆积，已经枯萎憔悴，如今还有谁值得去采摘？守着窗子独自坐着，怎么才能熬到天黑？细雨落在梧桐叶上，到黄昏时点点滴滴，更添愁绪。这种种凄凉的光景，哪里是一个 “愁” 字所能概括得尽的！
+            </div>
+        </div>
+
+        <!-- 诗词赏析 -->
+        <div class="poetry-section poetry-appreciation fade-in">
+            <h2 class="section-title">赏析</h2>
+            <div class="appreciation-content">
+                <p class="appreciation-paragraph">
+                    《声声慢》是李清照南渡后的代表作，也是中国词史上写愁的巅峰之作。此词作于国破、家亡、夫死、物散之后，词人孤身流落江南，全篇无一字直接写 “悲”，却字字皆愁，将晚年孤苦无依、凄凉绝望的心境写到极致。
+                </p>
+                <p class="appreciation-paragraph">
+                    上阕起笔便以千古奇笔开篇：“寻寻觅觅，冷冷清清，凄凄惨惨戚戚”，连用十四叠字，由动作到环境，再到内心感受，层层递进。“寻寻觅觅” 写其精神恍惚、若有所失，想要找回往日幸福、亲人与故土；“冷冷清清” 既写环境孤寂，也写内心空寂；“凄凄惨惨戚戚” 直抒胸臆，将悲痛推向深处。这十四字音律和谐，语感顿挫，极富感染力，成为宋词中最经典的开头之一。
+                </p>
+                <p class="appreciation-paragraph">
+                    接着 “乍暖还寒时候，最难将息”，以天气多变喻心境起伏不定，暗写身体与精神双重憔悴。“三杯两盏淡酒，怎敌他、晚来风急”，酒淡不足以御寒，实则愁深不足以消解，风急不仅是自然之风，更是命运与时代的凄冷之风。“雁过也，正伤心，却是旧时相识”，雁为候鸟，昔日在北方曾见，如今在南方重逢，更触发故国之思、亡夫之痛，见雁如见故人，愁绪更深。
+                </p>
+                <p class="appreciation-paragraph">
+                    下阕由天上转入眼前之景。“满地黄花堆积，憔悴损，如今有谁堪摘”，菊花凋零既写秋景萧瑟，也自喻容颜衰老、身世飘零，昔日与丈夫共赏菊花的欢乐不再，如今只剩孤身一人，无心摘花，也无人可共赏。“守着窗儿，独自怎生得黑”，直白写出孤独度日的煎熬，白昼漫长，黑夜难挨，极写内心的无助与凄苦。
+                </p>
+                <p class="appreciation-paragraph">
+                    “梧桐更兼细雨，到黄昏、点点滴滴”，以细雨打梧桐这一经典愁景渲染气氛，雨声点滴，如同愁绪不断，从听觉上加深凄凉之感。结尾 “这次第，怎一个愁字了得” 收束全篇，将所有景物引发的愁绪 —— 故国之思、亡夫之痛、漂泊之苦、孤老之悲 —— 总括一句，直言这深重的愁苦，远非一个 “愁” 字所能概括，情感喷薄而出，沉郁苍凉，余味无穷。
+                </p>
+                <p class="appreciation-paragraph">
+                    全词以白描手法，将景物、动作、心理、环境融为一体，语言浅近自然，却字字血泪。情感由淡至浓，由浅入深，层层铺垫，步步推进，把个人身世之悲与时代离乱之痛完美结合，意境凄婉，音律优美，充分体现了李清照 “易安体” 婉约深沉、真挚动人的艺术特色，千百年来震撼人心。
+                </p>
+            </div>
+        </div>
+
+        <!-- 作者信息 -->
+        <div class="poetry-section author-info fade-in">
+            <div class="author-avatar">李</div>
+            <div class="author-detail">
+                <h2 class="section-title" style="margin-bottom: 15px;">李清照</h2>
+                <div class="author-brief">
+                  李清照（1084 年 — 约 1155 年），号易安居士，宋代著名女词人，婉约派代表人物，有 “千古第一才女” 之美誉。她出身书香门第，早年生活安定优裕，词作多写闺情、景物，清丽明快；南渡之后，历经国破家亡、丈夫病逝、文物散失、颠沛流离，词风转为沉郁凄苦，多抒发怀乡悼亡、身世悲凉之感。其词擅长白描，语言清丽自然，音律和谐精妙，情感细腻真挚，自创 “易安体”，在词坛占有极其重要的地位，对后世文学影响深远。代表作有《声声慢・寻寻觅觅》《一剪梅・红藕香残玉簟秋》《醉花阴・薄雾浓云愁永昼》《武陵春・春晚》等。  
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer fade-in">
+        <div class="footer-seal">寻蛱蝶</div>
+        <div class="footer-text">© 2026 诗词世界 · 一字一风骨，一句一乾坤</div>
+    </footer>
+
+    <script>
+        // 入场特效
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const entryMask = document.querySelector('.entry-mask');
+            const fadeInElements = document.querySelectorAll('.fade-in');
+
+            setTimeout(() => {
+                body.style.opacity = '1';
+                body.style.transition = 'opacity 1s cubic-bezier(0.22, 1, 0.36, 1)';
+                entryMask.style.opacity = '0';
+                fadeInElements.forEach(el => el.classList.add('active'));
+            }, 300);
+        });
+
+        // 字号切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const fontSm = document.getElementById('font-sm');
+            const fontMd = document.getElementById('font-md');
+            const fontLg = document.getElementById('font-lg');
+            const body = document.body;
+
+            // 重置所有字号按钮状态
+            function resetFontBtn() {
+                fontSm.classList.remove('active');
+                fontMd.classList.remove('active');
+                fontLg.classList.remove('active');
+            }
+
+            // 小字号
+            fontSm.addEventListener('click', function() {
+                resetFontBtn();
+                this.classList.add('active');
+                body.className = 'font-sm';
+            });
+
+            // 中字号（默认）
+            fontMd.addEventListener('click', function() {
+                resetFontBtn();
+                this.classList.add('active');
+                body.className = 'font-md';
+            });
+
+            // 大字号
+            fontLg.addEventListener('click', function() {
+                resetFontBtn();
+                this.classList.add('active');
+                body.className = 'font-lg';
+            });
+
+            // 朗读功能（使用浏览器语音合成API）
+            const readBtn = document.getElementById('read-btn');
+            let isReading = false;
+            let speechSynthesis = window.speechSynthesis;
+            
+            readBtn.addEventListener('click', function() {
+                if (!isReading) {
+                    // 开始朗读
+                    this.innerHTML = '<span>⏹</span> 停止朗读';
+                    isReading = true;
+                    
+                    // 获取诗词内容
+                    const poetryLines = document.querySelectorAll('.poetry-line');
+                    let poetryText = '';
+                    poetryLines.forEach(line => {
+                        poetryText += line.textContent + '\n';
+                    });
+                    
+                    // 创建语音实例
+                    const utterance = new SpeechSynthesisUtterance();
+                    utterance.text = `《声声慢》 李清照\n${poetryText}`;
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = 0.8; // 语速
+                    utterance.pitch = 1.1; // 音调
+                    
+                    // 朗读结束后重置状态
+                    utterance.onend = function() {
+                        readBtn.innerHTML = '<span>🔊</span> 朗读诗词';
+                        isReading = false;
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                } else {
+                    // 停止朗读
+                    this.innerHTML = '<span>🔊</span> 朗读诗词';
+                    isReading = false;
+                    speechSynthesis.cancel();
+                }
+            });
+
+            // 收藏功能
+            const collectBtn = document.getElementById('collect-btn');
+            let isCollected = false;
+            
+            collectBtn.addEventListener('click', function() {
+                if (!isCollected) {
+                    this.innerHTML = '<span>★</span> 已收藏';
+                    this.style.color = '#9a3838';
+                    this.style.borderColor = '#9a3838';
+                    isCollected = true;
+                    // 实际项目中可添加收藏接口调用逻辑
+                    alert('收藏成功！');
+                } else {
+                    this.innerHTML = '<span>⭐</span> 收藏';
+                    this.style.color = '#666';
+                    this.style.borderColor = 'rgba(154, 56, 56, 0.2)';
+                    isCollected = false;
+                    // 实际项目中可添加取消收藏接口调用逻辑
+                    alert('已取消收藏！');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

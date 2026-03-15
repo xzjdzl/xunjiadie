@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诗词世界 - 分类筛选</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+        }
+
+        body {
+            color: #333;
+            background: #faf9f4;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cg fill-opacity='0.12'%3E%3Cpath fill='%238a2e2e' d='M800 800V400M350 350h900v900'/%3E%3Ccircle cx='1200' cy='200' r='200'/%3E%3Ccircle cx='300' cy='600' r='200'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(to bottom, #faf9f4 0%, #f5f1e8 100%);
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* 入场特效（和首页保持一致） */
+        .entry-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #faf9f4;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .entry-mask::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(154, 56, 56, 0.1) 0%, rgba(250, 249, 244, 0) 70%);
+            transform: translate(-50%, -50%);
+            animation: inkSpread 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes inkSpread {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 200vw;
+                height: 200vw;
+                opacity: 0;
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .header { transition-delay: 0.3s; }
+        .filter-container { transition-delay: 0.6s; }
+        .poetry-list { transition-delay: 0.9s; }
+        .footer { transition-delay: 1.2s; }
+
+        /* 顶部导航栏（和首页一致） */
+        .header {
+            background: rgba(250, 249, 244, 0.98);
+            border-bottom: 1px solid rgba(154, 56, 56, 0.2);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            color: #9a3838;
+            font-weight: 500;
+            position: relative;
+            padding-left: 8px;
+        }
+
+        .logo::after {
+            content: "✦";
+            color: #9a3838;
+            font-size: 16px;
+            margin-left: 8px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav a {
+            color: #555;
+            text-decoration: none;
+            font-size: 17px;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: #9a3838;
+            border-bottom: 2px solid #9a3838;
+        }
+
+        /* 搜索框（和首页一致） */
+        .search-wrapper {
+            position: relative;
+            width: 200px;
+        }
+
+        .search-input {
+            padding: 8px 15px 8px 35px;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.8);
+            color: #555;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            width: 250px;
+            border-color: #9a3838;
+            box-shadow: 0 0 5px rgba(154, 56, 56, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9a3838;
+            font-size: 14px;
+        }
+
+        /* 搜索结果样式 */
+        #searchResult {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            max-width: 250px;
+            margin-top: 5px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 999;
+            overflow: hidden;
+            display: none;
+        }
+
+        #searchResult.show {
+            display: block;
+        }
+
+        .search-item {
+            padding: 8px 15px;
+            color: #555;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-item:hover {
+            background: rgba(154, 56, 56, 0.05);
+        }
+
+        .search-item .author {
+            color: #999;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        .highlight {
+            color: #9a3838;
+            font-weight: bold;
+        }
+
+        .empty-tip {
+            padding: 10px 15px;
+            color: #999;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* 分类筛选核心样式 - 新增折叠功能 */
+        .filter-container {
+            max-width: 1200px;
+            margin: 40px auto 20px;
+            padding: 0 20px;
+        }
+
+        .filter-title {
+            font-size: 24px;
+            color: #9a3838;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* 折叠筛选项样式 */
+        .filter-collapse {
+            min-width: 180px;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        /* 折叠头部（可点击） */
+        .filter-collapse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-collapse-header:hover {
+            background: rgba(154, 56, 56, 0.05);
+            border-color: #9a3838;
+        }
+
+        .filter-label {
+            font-size: 16px;
+            color: #666;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        /* 折叠箭头 */
+        .collapse-arrow {
+            color: #9a3838;
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .collapse-arrow.expanded {
+            transform: rotate(180deg);
+        }
+
+        /* 折叠内容 - 默认隐藏 */
+        .filter-collapse-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            padding: 0 15px;
+            margin-top: 5px;
+        }
+
+        /* 展开状态 */
+        .filter-collapse-content.expanded {
+            max-height: 200px;
+            padding: 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 0 0 8px 8px;
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            border-top: none;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 20px;
+            color: #555;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: rgba(154, 56, 56, 0.1);
+            border-color: #9a3838;
+        }
+
+        .filter-btn.active {
+            background: #9a3838;
+            color: #fff;
+            border-color: #9a3838;
+        }
+
+        /* 重置按钮样式调整 */
+        .reset-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 10px;
+        }
+
+        .reset-btn {
+            padding: 8px 25px;
+            background: #fff;
+            border: 1px solid #9a3838;
+            border-radius: 20px;
+            color: #9a3838;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        /* 诗词列表样式 */
+        .poetry-list {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .poetry-card {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .poetry-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(154, 56, 56, 0.1);
+        }
+
+        .poetry-title {
+            font-size: 20px;
+            color: #9a3838;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .poetry-author {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .poetry-author::before {
+            content: "•";
+            color: #9a3838;
+        }
+
+        .poetry-dynasty {
+            font-size: 12px;
+            color: #999;
+            padding: 2px 8px;
+            background: rgba(154, 56, 56, 0.05);
+            border-radius: 10px;
+        }
+
+        .poetry-content {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.8;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .poetry-tag {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag-item {
+            font-size: 12px;
+            color: #9a3838;
+            padding: 2px 8px;
+            background: rgba(154, 56, 56, 0.05);
+            border-radius: 8px;
+        }
+
+        .view-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 16px;
+            background: #fff;
+            border: 1px solid #9a3838;
+            border-radius: 20px;
+            color: #9a3838;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        /* 空数据提示 */
+        .poetry-list .empty-tip {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 0;
+            color: #999;
+            font-size: 16px;
+        }
+
+        /* 底部样式（和首页一致） */
+        .footer {
+            background: rgba(250,249,244,0.95);
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .footer-seal {
+            width: 70px;
+            height: 70px;
+            border: 2px solid #9a3838;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #9a3838;
+            font-size: 16px;
+            transform: rotate(-6deg);
+            background: rgba(154,56,56,0.05);
+        }
+
+        .footer-text {
+            font-size: 15px;
+            color: #888;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 10px 20px;
+            }
+
+            .nav {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .search-wrapper {
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .filter-tabs {
+                padding: 15px;
+            }
+
+            .filter-collapse {
+                max-width: 100%;
+                min-width: 100%;
+            }
+
+            .reset-wrap {
+                padding-top: 15px;
+            }
+
+            .reset-btn {
+                width: 100%;
+            }
+
+            .poetry-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 入场特效遮罩层 -->
+    <div class="entry-mask"></div>
+
+    <!-- 顶部导航 -->
+    <header class="header fade-in">
+        <div class="header-container">
+            <div class="logo">诗词世界</div>
+            <nav class="nav">
+                <a href="首页.html">首页</a>
+                <a href="诗词专题.html">诗词专题</a>
+                <a href="分类筛选.html" class="active">分类筛选</a>
+                <a href="最近更新.html">最新更新</a>
+                <a href="个人创作.html">诗词创作</a>
+            </nav>
+            
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="搜索诗词/作者" autocomplete="off">
+                <!-- 搜索结果容器 -->
+                <div id="searchResult"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 分类筛选区域 - 新增折叠结构 -->
+    <div class="filter-container fade-in">
+        <h2 class="filter-title">诗词分类筛选</h2>
+        <div class="filter-tabs">
+            <!-- 朝代筛选（折叠版） -->
+            <div class="filter-collapse">
+                <div class="filter-collapse-header" data-target="dynasty-content">
+                    <span class="filter-label">朝代</span>
+                    <span class="collapse-arrow">▼</span>
+                </div>
+                <div class="filter-collapse-content" id="dynasty-content">
+                    <div class="filter-options">
+                        <button class="filter-btn" data-type="dynasty" data-value="tang">唐朝</button>
+                        <button class="filter-btn" data-type="dynasty" data-value="song">宋朝</button>
+                        <button class="filter-btn" data-type="dynasty" data-value="yuan">元朝</button>
+                        <button class="filter-btn" data-type="dynasty" data-value="ming">明朝</button>
+                        <button class="filter-btn" data-type="dynasty" data-value="qing">清朝</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 题材筛选（折叠版） -->
+            <div class="filter-collapse">
+                <div class="filter-collapse-header" data-target="theme-content">
+                    <span class="filter-label">题材</span>
+                    <span class="collapse-arrow">▼</span>
+                </div>
+                <div class="filter-collapse-content" id="theme-content">
+                    <div class="filter-options">
+                        <button class="filter-btn" data-type="theme" data-value="scenery">写景</button>
+                        <button class="filter-btn" data-type="theme" data-value="love">抒情</button>
+                        <button class="filter-btn" data-type="theme" data-value="history">怀古</button>
+                        <button class="filter-btn" data-type="theme" data-value="farewell">送别</button>
+                        <button class="filter-btn" data-type="theme" data-value="festival">节日</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 作者筛选（折叠版） -->
+            <div class="filter-collapse">
+                <div class="filter-collapse-header" data-target="author-content">
+                    <span class="filter-label">作者</span>
+                    <span class="collapse-arrow">▼</span>
+                </div>
+                <div class="filter-collapse-content" id="author-content">
+                    <div class="filter-options">
+                        <button class="filter-btn" data-type="author" data-value="libai">李白</button>
+                        <button class="filter-btn" data-type="author" data-value="dufu">杜甫</button>
+                        <button class="filter-btn" data-type="author" data-value="sushi">苏轼</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">李清照</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">屈原</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">辛弃疾</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">李煜</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">纳兰性德</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">白居易</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">陆游</button>
+                        <button class="filter-btn" data-type="author" data-value="liqingzhao">王维</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 体裁筛选（折叠版） -->
+            <div class="filter-collapse">
+                <div class="filter-collapse-header" data-target="style-content">
+                    <span class="filter-label">体裁</span>
+                    <span class="collapse-arrow">▼</span>
+                </div>
+                <div class="filter-collapse-content" id="style-content">
+                    <div class="filter-options">
+                        <button class="filter-btn" data-type="style" data-value="shi">诗</button>
+                        <button class="filter-btn" data-type="style" data-value="ci">词</button>
+                        <button class="filter-btn" data-type="style" data-value="qu">曲</button>
+                        <button class="filter-btn" data-type="style" data-value="fu">楚辞</button>
+                        <button class="filter-btn" data-type="style" data-value="fu">乐府诗</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 重置按钮（调整位置） -->
+            <div class="reset-wrap">
+                <button class="reset-btn">重置筛选条件</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 诗词列表区域 -->
+    <div class="poetry-list fade-in" id="poetryList">
+        <!-- 诗词卡片1 -->
+        <div class="poetry-card" data-dynasty="tang" data-theme="scenery" data-author="libai" data-style="shi">
+            <h3 class="poetry-title">静夜思</h3>
+            <div class="poetry-author">
+                李白 
+                <span class="poetry-dynasty">唐朝</span>
+            </div>
+            <div class="poetry-content">
+                床前明月光，疑是地上霜。举头望明月，低头思故乡。
+            </div>
+            <div class="poetry-tag">
+                <span class="tag-item">写景</span>
+                <span class="tag-item">抒情</span>
+                <span class="tag-item">思乡</span>
+            </div>
+            <a href="静夜思.html" class="view-btn">查看详情</a>
+        </div>
+
+        <!-- 诗词卡片2 -->
+        <div class="poetry-card" data-dynasty="song" data-theme="history" data-author="sushi" data-style="ci">
+            <h3 class="poetry-title">念奴娇·赤壁怀古</h3>
+            <div class="poetry-author">
+                苏轼 
+                <span class="poetry-dynasty">宋朝</span>
+            </div>
+            <div class="poetry-content">
+                大江东去，浪淘尽，千古风流人物。故垒西边，人道是，三国周郎赤壁。
+            </div>
+            <div class="poetry-tag">
+                <span class="tag-item">怀古</span>
+                <span class="tag-item">豪放</span>
+                <span class="tag-item">咏史</span>
+            </div>
+            <a href="念奴娇 赤壁怀古.html" class="view-btn">查看详情</a>
+        </div>
+
+        <!-- 诗词卡片3 -->
+        <div class="poetry-card" data-dynasty="tang" data-theme="farewell" data-author="wangwei" data-style="shi">
+            <h3 class="poetry-title">送元二使安西</h3>
+            <div class="poetry-author">
+                王维 
+                <span class="poetry-dynasty">唐朝</span>
+            </div>
+            <div class="poetry-content">
+                渭城朝雨浥轻尘，客舍青青柳色新。劝君更尽一杯酒，西出阳关无故人。
+            </div>
+            <div class="poetry-tag">
+                <span class="tag-item">送别</span>
+                <span class="tag-item">抒情</span>
+                <span class="tag-item">友情</span>
+            </div>
+            <a href="#" class="view-btn">查看详情</a>
+        </div>
+
+        <!-- 诗词卡片4 -->
+        <div class="poetry-card" data-dynasty="song" data-theme="festival" data-author="sushi" data-style="ci">
+            <h3 class="poetry-title">水调歌头·明月几时有</h3>
+            <div class="poetry-author">
+                苏轼 
+                <span class="poetry-dynasty">宋朝</span>
+            </div>
+            <div class="poetry-content">
+                明月几时有？把酒问青天。不知天上宫阙，今夕是何年。
+            </div>
+            <div class="poetry-tag">
+                <span class="tag-item">中秋</span>
+                <span class="tag-item">抒情</span>
+                <span class="tag-item">思亲</span>
+            </div>
+            <a href="水调歌头 明月几时有.html" class="view-btn">查看详情</a>
+        </div>
+
+        <!-- 诗词卡片5 -->
+        <div class="poetry-card" data-dynasty="yuan" data-theme="scenery" data-author="ma致远" data-style="qu">
+            <h3 class="poetry-title">天净沙·秋思</h3>
+            <div class="poetry-author">
+                马致远 
+                <span class="poetry-dynasty">元朝</span>
+            </div>
+            <div class="poetry-content">
+                枯藤老树昏鸦，小桥流水人家，古道西风瘦马。夕阳西下，断肠人在天涯。
+            </div>
+            <div class="poetry-tag">
+                <span class="tag-item">写景</span>
+                <span class="tag-item">思乡</span>
+                <span class="tag-item">羁旅</span>
+            </div>
+            <a href="天净沙·秋思.html" class="view-btn">查看详情</a>
+        </div>
+
+        <!-- 诗词卡片6 -->
+        <div class="poetry-card" data-dynasty="song" data-theme="love" data-author="liqingzhao" data-style="ci">
+            <h3 class="poetry-title">声声慢·寻寻觅觅</h3>
+            <div class="poetry-author">
+                李清照 
+                <span class="poetry-dynasty">宋朝</span>
+            </div>
+            <div class="poetry-content">
+                寻寻觅觅，冷冷清清，凄凄惨惨戚戚。乍暖还寒时候，最难将息。
+            </div>
+            <div class="poetry-tag">
+                <span class="tag-item">抒情</span>
+                <span class="tag-item">伤怀</span>
+                <span class="tag-item">婉约</span>
+            </div>
+            <a href="声声慢 寻寻觅觅.html" class="view-btn">查看详情</a>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer fade-in">
+        <div class="footer-seal">寻蛱蝶</div>
+        <div class="footer-text">© 2026 诗词世界 · 一字一风骨，一句一乾坤</div>
+    </footer>
+
+    <script>
+        // 入场特效
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const entryMask = document.querySelector('.entry-mask');
+            const fadeInElements = document.querySelectorAll('.fade-in');
+
+            setTimeout(() => {
+                body.style.opacity = '1';
+                body.style.transition = 'opacity 1s cubic-bezier(0.22, 1, 0.36, 1)';
+                entryMask.style.opacity = '0';
+                fadeInElements.forEach(el => el.classList.add('active'));
+            }, 300);
+        });
+
+        // 折叠/展开功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 折叠头部点击事件
+            const collapseHeaders = document.querySelectorAll('.filter-collapse-header');
+            collapseHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    // 获取目标内容ID
+                    const targetId = this.dataset.target;
+                    const targetContent = document.getElementById(targetId);
+                    const arrow = this.querySelector('.collapse-arrow');
+                    
+                    // 切换展开/折叠状态
+                    targetContent.classList.toggle('expanded');
+                    arrow.classList.toggle('expanded');
+                });
+            });
+
+            // 筛选按钮逻辑（保留原有功能）
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const resetBtn = document.querySelector('.reset-btn');
+            const poetryCards = document.querySelectorAll('.poetry-card');
+            let filterConditions = {
+                dynasty: '',
+                theme: '',
+                author: '',
+                style: ''
+            };
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const sameTypeBtns = document.querySelectorAll(`.filter-btn[data-type="${this.dataset.type}"]`);
+                    sameTypeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterConditions[this.dataset.type] = this.dataset.value;
+                    filterPoetry();
+                });
+            });
+
+            resetBtn.addEventListener('click', function() {
+                filterBtns.forEach(btn => btn.classList.remove('active'));
+                filterConditions = {
+                    dynasty: '',
+                    theme: '',
+                    author: '',
+                    style: ''
+                };
+                filterPoetry();
+                
+                // 重置时折叠所有筛选项
+                const collapseContents = document.querySelectorAll('.filter-collapse-content');
+                const collapseArrows = document.querySelectorAll('.collapse-arrow');
+                collapseContents.forEach(content => content.classList.remove('expanded'));
+                collapseArrows.forEach(arrow => arrow.classList.remove('expanded'));
+            });
+
+            function filterPoetry() {
+                let hasVisible = false;
+                
+                poetryCards.forEach(card => {
+                    const isDynastyMatch = !filterConditions.dynasty || card.dataset.dynasty === filterConditions.dynasty;
+                    const isThemeMatch = !filterConditions.theme || card.dataset.theme === filterConditions.theme;
+                    const isAuthorMatch = !filterConditions.author || card.dataset.author === filterConditions.author;
+                    const isStyleMatch = !filterConditions.style || card.dataset.style === filterConditions.style;
+                    
+                    if (isDynastyMatch && isThemeMatch && isAuthorMatch && isStyleMatch) {
+                        card.style.display = 'block';
+                        hasVisible = true;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                const poetryList = document.getElementById('poetryList');
+                const emptyTip = document.querySelector('.poetry-list .empty-tip');
+                if (emptyTip) emptyTip.remove();
+                
+                if (!hasVisible) {
+                    const tip = document.createElement('div');
+                    tip.className = 'empty-tip';
+                    tip.textContent = '暂无符合条件的诗词，换个筛选条件试试吧～';
+                    poetryList.appendChild(tip);
+                }
+                
+            }
+        });
+
+        // 搜索功能脚本
+        // 1. 诗词数据（可自行扩展）
+        const poetryData = [
+            { title: "水调歌头·明月几时有", author: "苏轼", url: "水调歌头 明月几时有.html" },
+            { title: "静夜思", author: "李白", url: "静夜思.html" },
+            { title: "登高", author: "杜甫", url: "登高.html" },
+            { title: "声声慢·寻寻觅觅", author: "李清照", url: "声声慢 寻寻觅觅.html" },
+            { title: "念奴娇·赤壁怀古", author: "苏轼", url: "念奴娇 赤壁怀古.html" },
+            { title: "春江花月夜", author: "张若虚", url: "春江花月夜.html" },
+            { title: "天净沙·秋思", author: "马致远", url: "天净沙 秋思.html" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+            { title: "", author: "", url: "" },
+        ];
+
+        // 2. 获取DOM元素
+        const searchInput = document.getElementById('searchInput');
+        const searchResult = document.getElementById('searchResult');
+
+        // 3. 搜索匹配逻辑
+        function searchPoetry(keyword) {
+            if (!keyword.trim()) {
+                searchResult.classList.remove('show');
+                searchResult.innerHTML = '';
+                return;
+            }
+
+            // 匹配标题/作者
+            const matchResult = poetryData.filter(item => 
+                item.title.includes(keyword) || item.author.includes(keyword)
+            );
+
+            // 渲染结果
+            if (matchResult.length === 0) {
+                searchResult.innerHTML = '<div class="empty-tip">未找到相关诗词</div>';
+                searchResult.classList.add('show');
+                return;
+            }
+
+            let resultHtml = '';
+            matchResult.forEach(item => {
+                // 过滤空数据
+                if (!item.title || !item.author) return;
+                
+                // 关键词高亮
+                const highlightTitle = item.title.replace(keyword, `<span class="highlight">${keyword}</span>`);
+                resultHtml += `
+                    <div class="search-item" onclick="window.location.href='${item.url}'">
+                        ${highlightTitle} <span class="author">· ${item.author}</span>
+                    </div>
+                `;
+            });
+
+            searchResult.innerHTML = resultHtml;
+            searchResult.classList.add('show');
+        }
+
+        // 4. 输入事件监听
+        searchInput.addEventListener('input', function() {
+            searchPoetry(this.value);
+        });
+
+        // 5. 点击空白处关闭搜索结果
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResult.contains(e.target)) {
+                searchResult.classList.remove('show');
+            }
+        });
+
+        // 6. 回车触发搜索（可选）
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && searchResult.classList.contains('show')) {
+                const firstItem = searchResult.querySelector('.search-item');
+                if (firstItem) firstItem.click();
+            }
+        });
+    </script>
+</body>
+</html>

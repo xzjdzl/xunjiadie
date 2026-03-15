@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诗词创作 - 诗词世界</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+        }
+
+        body {
+            color: #333;
+            background: #faf9f4;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cg fill-opacity='0.12'%3E%3Cpath fill='%238a2e2e' d='M800 800V400M350 350h900v900'/%3E%3Ccircle cx='1200' cy='200' r='200'/%3E%3Ccircle cx='300' cy='600' r='200'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(to bottom, #faf9f4 0%, #f5f1e8 100%);
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            line-height: 1.8;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        /* 入场特效（统一风格） */
+        .entry-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #faf9f4;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .entry-mask::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(154, 56, 56, 0.1), rgba(250, 249, 244, 0));
+            transform: translate(-50%, -50%);
+            animation: inkSpread 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes inkSpread {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 200vw; height: 200vw; opacity: 0; }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 顶部导航栏（完全匹配首页搜索样式+功能） */
+        .header {
+            background: rgba(250, 249, 244, 0.98);
+            border-bottom: 1px solid rgba(154, 56, 56, 0.2);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 26px;
+            color: #9a3838;
+            font-weight: 500;
+            position: relative;
+            padding-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo::after {
+            content: "✦";
+            color: #9a3838;
+            font-size: 16px;
+            margin-left: 8px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-right: 20px;
+        }
+
+        .nav a {
+            color: #555;
+            text-decoration: none;
+            font-size: 17px;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: #9a3838;
+            border-bottom: 2px solid #9a3838;
+        }
+
+        /* 搜索框样式（完全匹配首页） */
+        .search-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+            width: 300px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #e0d8d8;
+            border-radius: 25px;
+            background: #fff;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #9a3838;
+            box-shadow: 0 1px 5px rgba(154, 56, 56, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 6px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #9a3838;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #8a2e2e;
+        }
+
+        /* 创作页面核心容器 */
+        .create-container {
+            max-width: 1200px;
+            margin: 30px auto 60px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        /* 创作区 */
+        .create-area {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        /* 预览区 */
+        .preview-area {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 1.6em;
+            color: #9a3838;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(154, 56, 56, 0.1);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: #9a3838;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 8px;
+            background: #fff;
+            font-size: 1em;
+            color: #333;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #9a3838;
+        }
+
+        #poetry-title {
+            height: 50px;
+        }
+
+        #poetry-content {
+            height: 200px;
+            line-height: 1.8;
+        }
+
+        #poetry-note {
+            height: 100px;
+        }
+
+        /* 操作按钮区 */
+        .action-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+            border: none;
+        }
+
+        .save-btn {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        .save-btn:hover {
+            background: #8a2e2e;
+        }
+
+        .reset-btn {
+            background: #fff;
+            color: #666;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+        }
+
+        .reset-btn:hover {
+            border-color: #9a3838;
+            color: #9a3838;
+        }
+
+        .draft-btn {
+            background: #f5f1e8;
+            color: #9a3838;
+            border: 1px solid #9a3838;
+        }
+
+        .draft-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        /* 预览内容样式 */
+        .preview-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .preview-title {
+            font-size: 2em;
+            color: #9a3838;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .preview-poetry {
+            font-size: 1.4em;
+            line-height: 2;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-line {
+            margin-bottom: 10px;
+        }
+
+        .preview-note {
+            font-size: 1em;
+            color: #666;
+            line-height: 1.8;
+            text-align: center;
+            padding: 15px;
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            margin-top: 10px;
+        }
+
+        /* 已保存内容展示区（新增加载+删除按钮，与草稿样式一致） */
+        .saved-content {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 20px 20px 30px;
+        }
+
+        .saved-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .saved-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .saved-card:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transform: translateY(-3px);
+        }
+
+        .saved-card-title {
+            font-size: 1.3em;
+            color: #9a3838;
+            margin-bottom: 15px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        .saved-card-content {
+            font-size: 1.1em;
+            line-height: 2;
+            color: #333;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .saved-card-note {
+            font-size: 0.95em;
+            color: #666;
+            line-height: 1.6;
+            padding-top: 10px;
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .saved-card-time {
+            font-size: 0.85em;
+            color: #999;
+            text-align: right;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* 作品操作按钮（与草稿按钮样式完全一致） */
+        .saved-card-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .saved-action-btn {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .saved-load-btn {
+            background: #f5f1e8;
+            color: #9a3838;
+        }
+
+        .saved-load-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        .saved-delete-btn {
+            background: #f8f0f0;
+            color: #c05050;
+        }
+
+        .saved-delete-btn:hover {
+            background: #c05050;
+            color: #fff;
+        }
+
+        /* 草稿管理区 */
+        .draft-manager {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+
+        .draft-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .draft-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            transition: box-shadow 0.3s;
+        }
+
+        .draft-card:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .draft-card-title {
+            font-size: 1.1em;
+            color: #9a3838;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .draft-card-content {
+            font-size: 0.95em;
+            color: #666;
+            line-height: 1.6;
+            height: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 10px;
+        }
+
+        .draft-card-time {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .draft-card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .draft-action-btn {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .draft-load-btn {
+            background: #f5f1e8;
+            color: #9a3838;
+        }
+
+        .draft-load-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        .draft-delete-btn {
+            background: #f8f0f0;
+            color: #c05050;
+        }
+
+        .draft-delete-btn:hover {
+            background: #c05050;
+            color: #fff;
+        }
+
+        /* 提示信息 */
+        .tip-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(154, 56, 56, 0.9);
+            color: #fff;
+            border-radius: 8px;
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+
+        .tip-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 底部样式（统一风格） */
+        .footer {
+            background: rgba(250,249,244,0.95);
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            padding: 40px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .footer-seal {
+            width: 70px;
+            height: 70px;
+            border: 2px solid #9a3838;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #9a3838;
+            font-size: 16px;
+            transform: rotate(-6deg);
+            background: rgba(154,56,56,0.05);
+        }
+
+        .footer-text {
+            font-size: 15px;
+            color: #888;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 10px 20px;
+            }
+
+            .nav {
+                margin-right: 0;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .search-container {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .create-container {
+                grid-template-columns: 1fr;
+                padding: 0 15px;
+            }
+
+            .create-area, .preview-area {
+                padding: 20px 15px;
+            }
+
+            .action-group {
+                justify-content: center;
+            }
+
+            .saved-content, .draft-manager {
+                padding: 0 15px;
+            }
+
+            .saved-list, .draft-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 入场特效遮罩层 -->
+    <div class="entry-mask"></div>
+
+    <!-- 顶部导航（完全匹配首页搜索样式+功能） -->
+    <header class="header fade-in">
+        <div class="header-container">
+            <div class="logo">诗词世界</div>
+            <nav class="nav">
+                <a href="首页.html">首页</a>
+                <a href="诗词专题.html">诗词专题</a>
+                <a href="分类筛选.html">分类筛选</a>
+                <a href="最近更新.html">最新更新</a>
+                <a href="个人创作.html" class="active">诗词创作</a>
+            </nav>
+            <!-- 搜索框（完全匹配首页样式） -->
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索创作作品">
+                <button class="search-btn" id="searchBtn">搜索</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 提示信息 -->
+    <div class="tip-message" id="tipMessage">操作成功！</div>
+
+    <!-- 创作核心区域 -->
+    <div class="create-container fade-in">
+        <!-- 创作区 -->
+        <div class="create-area">
+            <h2 class="section-title">创作你的诗词</h2>
+            <div class="form-group">
+                <label class="form-label" for="poetry-title">标题</label>
+                <input type="text" class="form-input" id="poetry-title" placeholder="请输入诗词标题...">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="poetry-content">正文（每行一句）</label>
+                <textarea class="form-input" id="poetry-content" placeholder="请输入诗词正文，每行一句..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="poetry-note">注释/创作感悟</label>
+                <textarea class="form-input" id="poetry-note" placeholder="请输入注释或创作感悟..."></textarea>
+            </div>
+            <div class="action-group">
+                <button class="action-btn save-btn" id="saveBtn">保存到页面</button>
+                <button class="action-btn reset-btn" id="resetBtn">清空内容</button>
+                <button class="action-btn draft-btn" id="saveDraftBtn">保存草稿</button>
+            </div>
+        </div>
+
+        <!-- 预览区 -->
+        <div class="preview-area">
+            <h2 class="section-title">实时预览</h2>
+            <div class="preview-content">
+                <h3 class="preview-title" id="previewTitle">请输入诗词标题</h3>
+                <div class="preview-poetry" id="previewPoetry">
+                    <div class="preview-line">请输入诗词正文</div>
+                </div>
+                <div class="preview-note" id="previewNote">请输入注释或创作感悟</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 已保存内容展示区（新增加载+删除按钮） -->
+    <div class="saved-content fade-in">
+        <h2 class="section-title" style="padding: 10px 0;">我的创作作品（页面永久保存）</h2>
+        <div class="saved-list" id="savedList">
+            <!-- 保存的内容直接展示在页面中，由JS从localStorage加载并渲染 -->
+        </div>
+    </div>
+
+    <!-- 草稿管理区 -->
+    <div class="draft-manager fade-in">
+        <h2 class="section-title" style="padding: 20px;">我的创作草稿</h2>
+        <div class="draft-list" id="draftList">
+            <!-- 草稿列表由JS动态生成 -->
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer fade-in">
+        <div class="footer-seal">寻蛱蝶</div>
+        <div class="footer-text">© 2026 诗词世界 · 一字一风骨，一句一乾坤</div>
+    </footer>
+
+    <script>
+        // 入场特效
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const entryMask = document.querySelector('.entry-mask');
+            const fadeInElements = document.querySelectorAll('.fade-in');
+
+            setTimeout(() => {
+                body.style.opacity = '1';
+                body.style.transition = 'opacity 1s cubic-bezier(0.22, 1, 0.36, 1)';
+                entryMask.style.opacity = '0';
+                fadeInElements.forEach(el => el.classList.add('active'));
+            }, 300);
+        });
+
+        // 核心功能：匹配首页搜索+作品加载/删除+本地存储
+        document.addEventListener('DOMContentLoaded', function() {
+            // 元素获取
+            const poetryTitle = document.getElementById('poetry-title');
+            const poetryContent = document.getElementById('poetry-content');
+            const poetryNote = document.getElementById('poetry-note');
+            const previewTitle = document.getElementById('previewTitle');
+            const previewPoetry = document.getElementById('previewPoetry');
+            const previewNote = document.getElementById('previewNote');
+            const saveBtn = document.getElementById('saveBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const saveDraftBtn = document.getElementById('saveDraftBtn');
+            const savedList = document.getElementById('savedList');
+            const draftList = document.getElementById('draftList');
+            const tipMessage = document.getElementById('tipMessage');
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+
+            // 存储键名定义
+            const STORAGE_KEY = 'poetry_create_current'; // 当前创作内容
+            const DRAFT_KEY = 'poetry_create_drafts'; // 草稿列表
+            const SAVED_KEY = 'poetry_create_saved'; // 页面保存的作品
+
+            // 显示提示信息
+            function showTip(text) {
+                tipMessage.textContent = text;
+                tipMessage.classList.add('show');
+                setTimeout(() => {
+                    tipMessage.classList.remove('show');
+                }, 2000);
+            }
+
+            // 实时预览更新
+            function updatePreview() {
+                // 更新标题预览
+                previewTitle.textContent = poetryTitle.value || '请输入诗词标题';
+                
+                // 更新正文预览（按行拆分）
+                const contentLines = poetryContent.value.split('\n').filter(line => line.trim() !== '');
+                let poetryHtml = '';
+                if (contentLines.length > 0) {
+                    contentLines.forEach(line => {
+                        poetryHtml += `<div class="preview-line">${line}</div>`;
+                    });
+                } else {
+                    poetryHtml = '<div class="preview-line">请输入诗词正文</div>';
+                }
+                previewPoetry.innerHTML = poetryHtml;
+                
+                // 更新注释预览
+                previewNote.textContent = poetryNote.value || '请输入注释或创作感悟';
+            }
+
+            // 从本地存储加载上次的创作内容
+            function loadFromStorage() {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    poetryTitle.value = data.title || '';
+                    poetryContent.value = data.content || '';
+                    poetryNote.value = data.note || '';
+                    updatePreview();
+                    showTip('已加载上次未完成的创作');
+                }
+                
+                // 加载页面保存的作品（直接渲染到页面）
+                renderSavedContent();
+                // 加载草稿列表
+                renderDraftList();
+            }
+
+            // 保存当前创作到本地存储（自动保存）
+            function saveToStorage() {
+                const data = {
+                    title: poetryTitle.value.trim(),
+                    content: poetryContent.value.trim(),
+                    note: poetryNote.value.trim(),
+                    updateTime: new Date().toLocaleString()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            }
+
+            // 保存创作到页面（永久展示）
+            function saveToPage() {
+                const title = poetryTitle.value.trim();
+                const content = poetryContent.value.trim();
+                
+                if (!title || !content) {
+                    showTip('标题和正文不能为空');
+                    return;
+                }
+
+                // 获取已保存的作品列表
+                let savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                
+                // 构建作品对象
+                const work = {
+                    id: Date.now(),
+                    title: title,
+                    content: content,
+                    note: poetryNote.value.trim(),
+                    saveTime: new Date().toLocaleString()
+                };
+                
+                // 添加到作品列表
+                savedWorks.unshift(work);
+                localStorage.setItem(SAVED_KEY, JSON.stringify(savedWorks));
+                
+                // 重新渲染页面中的保存内容
+                renderSavedContent();
+                showTip('已保存到页面，刷新不会消失！');
+            }
+
+            // 加载已保存的作品到创作区（与草稿加载功能一致）
+            function loadSavedWork(workId) {
+                let savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                const work = savedWorks.find(item => item.id === workId);
+                
+                if (work) {
+                    // 加载作品到创作区
+                    poetryTitle.value = work.title;
+                    poetryContent.value = work.content;
+                    poetryNote.value = work.note || '';
+                    updatePreview();
+                    saveToStorage(); // 同时保存到当前创作
+                    showTip('已加载选中的创作作品');
+                }
+            }
+
+            // 删除页面中保存的作品
+            function deleteSavedWork(workId) {
+                // 二次确认，防止误删
+                if (!confirm('确定要删除该作品吗？删除后无法恢复！')) {
+                    return;
+                }
+
+                // 获取已保存的作品列表
+                let savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                
+                // 过滤掉要删除的作品
+                savedWorks = savedWorks.filter(work => work.id !== workId);
+                
+                // 更新本地存储
+                localStorage.setItem(SAVED_KEY, JSON.stringify(savedWorks));
+                
+                // 重新渲染页面
+                renderSavedContent();
+                showTip('作品已成功删除！');
+            }
+
+            // 渲染页面中保存的作品（新增加载+删除按钮，与草稿样式一致）
+            function renderSavedContent() {
+                let savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                
+                if (savedWorks.length === 0) {
+                    savedList.innerHTML = '<div style="text-align:center; padding:30px; color:#999;">暂无已保存的创作作品</div>';
+                    return;
+                }
+
+                let savedHtml = '';
+                savedWorks.forEach(work => {
+                    // 处理正文换行
+                    const contentLines = work.content.split('\n').filter(line => line.trim() !== '');
+                    let contentHtml = '';
+                    contentLines.forEach(line => {
+                        contentHtml += `<div>${line}</div>`;
+                    });
+                    
+                    // 新增加载+删除按钮，样式与草稿按钮完全一致
+                    savedHtml += `
+                        <div class="saved-card" data-id="${work.id}">
+                            <div class="saved-card-title">${work.title}</div>
+                            <div class="saved-card-content">${contentHtml}</div>
+                            ${work.note ? `<div class="saved-card-note">${work.note}</div>` : ''}
+                            <div class="saved-card-time">保存时间：${work.saveTime}</div>
+                            <div class="saved-card-actions">
+                                <button class="saved-action-btn saved-load-btn" data-id="${work.id}">加载</button>
+                                <button class="saved-action-btn saved-delete-btn" data-id="${work.id}">删除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                savedList.innerHTML = savedHtml;
+
+                // 绑定作品操作按钮事件（加载+删除）
+                bindSavedEvents();
+            }
+
+            // 绑定作品操作按钮事件
+            function bindSavedEvents() {
+                // 加载作品
+                document.querySelectorAll('.saved-load-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const workId = parseInt(this.getAttribute('data-id'));
+                        loadSavedWork(workId);
+                    });
+                });
+
+                // 删除作品
+                document.querySelectorAll('.saved-delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const workId = parseInt(this.getAttribute('data-id'));
+                        deleteSavedWork(workId);
+                    });
+                });
+            }
+
+            // 清空创作内容
+            function clearContent() {
+                poetryTitle.value = '';
+                poetryContent.value = '';
+                poetryNote.value = '';
+                updatePreview();
+                localStorage.removeItem(STORAGE_KEY);
+                showTip('已清空创作内容');
+            }
+
+            // 保存为草稿
+            function saveAsDraft() {
+                const title = poetryTitle.value.trim();
+                const content = poetryContent.value.trim();
+                
+                if (!title || !content) {
+                    showTip('标题和正文不能为空');
+                    return;
+                }
+
+                // 获取现有草稿
+                let drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                
+                // 构建草稿对象
+                const draft = {
+                    id: Date.now(), // 用时间戳作为唯一ID
+                    title: title,
+                    content: content,
+                    note: poetryNote.value.trim(),
+                    createTime: new Date().toLocaleString()
+                };
+                
+                // 添加到草稿列表
+                drafts.unshift(draft); // 最新的草稿放在前面
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+                
+                // 更新草稿列表展示
+                renderDraftList();
+                showTip('草稿保存成功');
+            }
+
+            // 渲染草稿列表
+            function renderDraftList() {
+                let drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                
+                if (drafts.length === 0) {
+                    draftList.innerHTML = '<div style="text-align:center; padding:20px; color:#999;">暂无创作草稿</div>';
+                    return;
+                }
+
+                let draftHtml = '';
+                drafts.forEach(draft => {
+                    draftHtml += `
+                        <div class="draft-card" data-id="${draft.id}">
+                            <div class="draft-card-title">${draft.title}</div>
+                            <div class="draft-card-content">${draft.content.replace(/\n/g, ' ')}</div>
+                            <div class="draft-card-time">创建时间：${draft.createTime}</div>
+                            <div class="draft-card-actions">
+                                <button class="draft-action-btn draft-load-btn" data-id="${draft.id}">加载</button>
+                                <button class="draft-action-btn draft-delete-btn" data-id="${draft.id}">删除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                draftList.innerHTML = draftHtml;
+
+                // 绑定草稿按钮事件
+                bindDraftEvents();
+            }
+
+            // 绑定草稿按钮事件（加载/删除）
+            function bindDraftEvents() {
+                // 加载草稿
+                document.querySelectorAll('.draft-load-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const draftId = parseInt(this.getAttribute('data-id'));
+                        let drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                        const draft = drafts.find(item => item.id === draftId);
+                        
+                        if (draft) {
+                            // 加载草稿到创作区
+                            poetryTitle.value = draft.title;
+                            poetryContent.value = draft.content;
+                            poetryNote.value = draft.note || '';
+                            updatePreview();
+                            saveToStorage(); // 同时保存到当前创作
+                            showTip('已加载选中的草稿');
+                        }
+                    });
+                });
+
+                // 删除草稿
+                document.querySelectorAll('.draft-delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const draftId = parseInt(this.getAttribute('data-id'));
+                        if (confirm('确定要删除这份草稿吗？')) {
+                            let drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                            drafts = drafts.filter(item => item.id !== draftId);
+                            localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+                            renderDraftList();
+                            showTip('草稿已删除');
+                        }
+                    });
+                });
+            }
+
+            // 搜索功能（完全匹配首页功能逻辑）
+            function initSearch() {
+                // 搜索核心逻辑（可直接对接首页搜索接口）
+                function doSearch(keyword) {
+                    if (!keyword) {
+                        showTip('请输入搜索关键词');
+                        return;
+                    }
+                    
+                    // 1. 搜索已保存的创作作品
+                    let savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                    let filteredSaved = savedWorks.filter(work => 
+                        work.title.includes(keyword) || 
+                        work.content.includes(keyword) || 
+                        (work.note && work.note.includes(keyword))
+                    );
+                    
+                    // 2. 搜索草稿
+                    let drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                    let filteredDrafts = drafts.filter(draft => 
+                        draft.title.includes(keyword) || 
+                        draft.content.includes(keyword) || 
+                        (draft.note && draft.note.includes(keyword))
+                    );
+                    
+                    // 3. 展示搜索结果
+                    if (filteredSaved.length > 0 || filteredDrafts.length > 0) {
+                        // 更新作品列表为搜索结果
+                        let searchHtml = '';
+                        if (filteredSaved.length > 0) {
+                            filteredSaved.forEach(work => {
+                                const contentLines = work.content.split('\n').filter(line => line.trim() !== '');
+                                let contentHtml = '';
+                                contentLines.forEach(line => {
+                                    contentHtml += `<div>${line}</div>`;
+                                });
+                                
+                                searchHtml += `
+                                    <div class="saved-card" data-id="${work.id}">
+                                        <div class="saved-card-title">${work.title} <span style="color:#9a3838;">[创作作品]</span></div>
+                                        <div class="saved-card-content">${contentHtml}</div>
+                                        ${work.note ? `<div class="saved-card-note">${work.note}</div>` : ''}
+                                        <div class="saved-card-time">保存时间：${work.saveTime}</div>
+                                        <div class="saved-card-actions">
+                                            <button class="saved-action-btn saved-load-btn" data-id="${work.id}">加载</button>
+                                            <button class="saved-action-btn saved-delete-btn" data-id="${work.id}">删除</button>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        }
+                        
+                        if (filteredDrafts.length > 0) {
+                            filteredDrafts.forEach(draft => {
+                                searchHtml += `
+                                    <div class="draft-card" data-id="${draft.id}">
+                                        <div class="draft-card-title">${draft.title} <span style="color:#9a3838;">[草稿]</span></div>
+                                        <div class="draft-card-content">${draft.content.replace(/\n/g, ' ')}</div>
+                                        <div class="draft-card-time">创建时间：${draft.createTime}</div>
+                                        <div class="draft-card-actions">
+                                            <button class="draft-action-btn draft-load-btn" data-id="${draft.id}">加载</button>
+                                            <button class="draft-action-btn draft-delete-btn" data-id="${draft.id}">删除</button>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        }
+                        
+                        // 替换作品列表为搜索结果
+                        savedList.innerHTML = searchHtml;
+                        draftList.innerHTML = ''; // 清空草稿列表
+                        
+                        // 重新绑定事件
+                        bindSavedEvents();
+                        bindDraftEvents();
+                        
+                        showTip(`找到 ${filteredSaved.length + filteredDrafts.length} 个相关结果`);
+                    } else {
+                        // 无搜索结果
+                        savedList.innerHTML = `<div style="text-align:center; padding:30px; color:#999;">未找到“${keyword}”相关内容</div>`;
+                        draftList.innerHTML = '';
+                        showTip(`未找到“${keyword}”相关内容`);
+                    }
+                }
+
+                // 搜索按钮点击事件
+                searchBtn.addEventListener('click', function() {
+                    const keyword = searchInput.value.trim();
+                    doSearch(keyword);
+                });
+
+                // 回车触发搜索
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        doSearch(searchInput.value.trim());
+                    }
+                });
+
+                // 清空搜索框恢复原列表
+                searchInput.addEventListener('input', function() {
+                    if (this.value.trim() === '') {
+                        renderSavedContent();
+                        renderDraftList();
+                    }
+                });
+            }
+
+            // 初始化
+            function init() {
+                // 加载上次的创作内容和页面保存的作品
+                loadFromStorage();
+                
+                // 初始化搜索功能（匹配首页）
+                initSearch();
+                
+                // 绑定实时预览事件（输入时立即更新）
+                poetryTitle.addEventListener('input', function() {
+                    updatePreview();
+                    saveToStorage(); // 自动保存到本地
+                });
+                
+                poetryContent.addEventListener('input', function() {
+                    updatePreview();
+                    saveToStorage(); // 自动保存到本地
+                });
+                
+                poetryNote.addEventListener('input', function() {
+                    updatePreview();
+                    saveToStorage(); // 自动保存到本地
+                });
+                
+                // 保存到页面按钮
+                saveBtn.addEventListener('click', saveToPage);
+                
+                // 清空按钮
+                resetBtn.addEventListener('click', function() {
+                    if (confirm('确定要清空所有创作内容吗？')) {
+                        clearContent();
+                    }
+                });
+                
+                // 保存草稿按钮
+                saveDraftBtn.addEventListener('click', saveAsDraft);
+            }
+
+            // 启动初始化
+            init();
+        });
+    </script>
+</body>
+</html>

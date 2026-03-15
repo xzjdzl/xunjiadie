@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>盛唐边塞诗专题 - 诗词世界</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+        }
+
+        body {
+            color: #333;
+            background: #faf9f4;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cg fill-opacity='0.12'%3E%3Cpath fill='%238a2e2e' d='M800 800V400M350 350h900v900'/%3E%3Ccircle cx='1200' cy='200' r='200'/%3E%3Ccircle cx='300' cy='600' r='200'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(to bottom, #faf9f4 0%, #f5f1e8 100%);
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            line-height: 1.8;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        /* 入场特效（统一风格） */
+        .entry-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #faf9f4;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .entry-mask::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(154, 56, 56, 0.1), rgba(250, 249, 244, 0));
+            transform: translate(-50%, -50%);
+            animation: inkSpread 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes inkSpread {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 200vw; height: 200vw; opacity: 0; }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 顶部导航栏（和首页/诗词详情页保持一致） */
+        .header {
+            background: rgba(250, 249, 244, 0.98);
+            border-bottom: 1px solid rgba(154, 56, 56, 0.2);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 26px;
+            color: #9a3838;
+            font-weight: 500;
+            position: relative;
+            padding-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo::after {
+            content: "✦";
+            color: #9a3838;
+            font-size: 16px;
+            margin-left: 8px;
+        }
+
+        .nav {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            color: #555;
+            text-decoration: none;
+            font-size: 17px;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: #9a3838;
+            border-bottom: 2px solid #9a3838;
+        }
+
+        /* 功能工具栏 */
+        .tool-bar {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 15px;
+            background: #fff;
+            border: 1px solid #9a3838;
+            border-radius: 8px;
+            color: #9a3838;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        .function-tools {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .action-btn {
+            padding: 6px 15px;
+            background: #fff;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            border-color: #9a3838;
+            color: #9a3838;
+        }
+
+        /* 专题核心容器 */
+        .topic-container {
+            max-width: 1200px;
+            margin: 30px auto 60px;
+            padding: 0 20px;
+        }
+
+        /* 专题封面区 */
+        .topic-header {
+            position: relative;
+            height: 300px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .topic-banner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(154, 56, 56, 0.7), rgba(80, 20, 20, 0.8)), url('https://picsum.photos/1200/300?random=1');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .topic-title {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .topic-meta {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin: 0 5px;
+        }
+
+        /* 专题简介 */
+        .topic-intro {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.6em;
+            color: #9a3838;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(154, 56, 56, 0.1);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: #9a3838;
+        }
+
+        .intro-content {
+            font-size: 1.1em;
+            color: #444;
+            line-height: 2;
+            text-indent: 2em;
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 1em;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .filter-btn {
+            padding: 6px 18px;
+            background: #fff;
+            border: 1px solid rgba(154, 56, 56, 0.2);
+            border-radius: 20px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #9a3838;
+            color: #fff;
+            border-color: #9a3838;
+        }
+
+        /* 专题诗词列表 */
+        .poetry-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .poetry-card {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .poetry-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            color: #9a3838;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            font-size: 0.95em;
+            color: #666;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .card-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #444;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .card-line {
+            margin-bottom: 8px;
+        }
+
+        .card-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-action {
+            display: flex;
+            justify-content: center;
+        }
+
+        .detail-btn {
+            padding: 6px 20px;
+            background: #fff;
+            border: 1px solid #9a3838;
+            border-radius: 8px;
+            color: #9a3838;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .detail-btn:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        /* 专题解读 */
+        .topic-analysis {
+            background: rgba(250, 249, 244, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+        }
+
+        .analysis-paragraph {
+            font-size: 1.05em;
+            color: #444;
+            line-height: 2;
+            margin-bottom: 20px;
+            text-indent: 2em;
+        }
+
+        /* 底部样式（统一风格） */
+        .footer {
+            background: rgba(250,249,244,0.95);
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            padding: 40px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .footer-seal {
+            width: 70px;
+            height: 70px;
+            border: 2px solid #9a3838;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #9a3838;
+            font-size: 16px;
+            transform: rotate(-6deg);
+            background: rgba(154,56,56,0.05);
+        }
+
+        .footer-text {
+            font-size: 15px;
+            color: #888;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 10px 20px;
+            }
+
+            .nav {
+                position: static;
+                transform: none;
+                gap: 15px;
+                width: 100%;
+            }
+
+            .tool-bar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .function-tools {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .topic-header {
+                height: 200px;
+            }
+
+            .topic-title {
+                font-size: 2em;
+            }
+
+            .topic-container {
+                padding: 0 15px;
+            }
+
+            .topic-intro, .topic-analysis {
+                padding: 20px 15px;
+            }
+
+            .filter-bar {
+                padding: 15px 20px;
+            }
+
+            .poetry-list {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .poetry-card {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 入场特效遮罩层 -->
+    <div class="entry-mask"></div>
+
+    <!-- 顶部导航 -->
+    <header class="header fade-in">
+        <div class="header-container">
+            <div class="logo">诗词世界</div>
+            <nav class="nav">
+                <a href="首页.html">首页</a>
+                <a href="诗词专题.html" class="active">诗词专题</a>
+                <a href="分类筛选.html">分类筛选</a>
+                <a href="最近更新.html">最新更新</a>
+                <a href="个人创作.html">诗词创作</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 功能工具栏 -->
+    <div class="tool-bar">
+        <a href="诗词专题.html" class="back-btn">← 返回专题列表</a>
+        <div class="function-tools">
+            <button class="action-btn" id="collect-btn">
+                <span>⭐</span> 收藏本专题
+            </button>
+            <button class="action-btn" id="share-btn">
+                <span>🔗</span> 分享专题
+            </button>
+        </div>
+    </div>
+
+    <!-- 专题核心区域 -->
+    <div class="topic-container">
+        <!-- 专题封面区 -->
+        <div class="topic-header fade-in">
+            <div class="topic-banner">
+                <h1 class="topic-title">盛唐边塞诗专题</h1>
+                <div class="topic-meta">
+                    <span class="topic-tag">盛唐</span>
+                    <span class="topic-tag">边塞诗</span>
+                    <span class="topic-tag">豪放派</span>
+                </div>
+                <p>共收录12首经典边塞诗作，领略盛唐的家国情怀与大漠豪情</p>
+            </div>
+        </div>
+
+        <!-- 专题简介 -->
+        <div class="topic-intro fade-in">
+            <h2 class="section-title">专题简介</h2>
+            <div class="intro-content">
+                盛唐边塞诗是中国诗歌史上的璀璨明珠，兴起于盛唐时期，以描写边塞风光、战争生活、将士情怀为主要内容，风格雄浑豪放、意境开阔。这一时期的边塞诗人以高适、岑参、王昌龄等为代表，他们或亲历边塞，或心怀家国，用诗歌描绘了大漠孤烟、长河落日的壮阔景象，抒发了保家卫国的壮志豪情与思乡怀亲的细腻情感。本专题精选盛唐边塞诗的经典之作，带你感受盛唐气象下的边塞风情与人文精神。
+            </div>
+        </div>
+
+        <!-- 筛选栏 -->
+       
+
+        <!-- 专题诗词列表 -->
+        <div class="poetry-list fade-in">
+            <!-- 诗词卡片1 -->
+            <div class="poetry-card">
+                <h3 class="card-title">燕歌行</h3>
+                <div class="card-meta">
+                    <span>高适</span>
+                    <span>盛唐</span>
+                </div>
+                <div class="card-content">
+                    <div class="card-line">汉家烟尘在东北，汉将辞家破残贼。</div>
+                    <div class="card-line">男儿本自重横行，天子非常赐颜色。</div>
+                    <div class="card-line">摐金伐鼓下榆关，旌旆逶迤碣石间。</div>
+                    <div class="card-line">校尉羽书飞瀚海，单于猎火照狼山。</div>
+                </div>
+                <div class="card-action">
+                    <a href="poetry_detail.html?name=燕歌行&author=高适" class="detail-btn">查看详情</a>
+                </div>
+            </div>
+
+            <!-- 诗词卡片2 -->
+            <div class="poetry-card">
+                <h3 class="card-title">白雪歌送武判官归京</h3>
+                <div class="card-meta">
+                    <span>岑参</span>
+                    <span>盛唐</span>
+                </div>
+                <div class="card-content">
+                    <div class="card-line">北风卷地白草折，胡天八月即飞雪。</div>
+                    <div class="card-line">忽如一夜春风来，千树万树梨花开。</div>
+                    <div class="card-line">散入珠帘湿罗幕，狐裘不暖锦衾薄。</div>
+                    <div class="card-line">将军角弓不得控，都护铁衣冷难着。</div>
+                </div>
+                <div class="card-action">
+                    <a href="poetry_detail.html?name=白雪歌送武判官归京&author=岑参" class="detail-btn">查看详情</a>
+                </div>
+            </div>
+
+            <!-- 诗词卡片3 -->
+            <div class="poetry-card">
+                <h3 class="card-title">出塞二首·其一</h3>
+                <div class="card-meta">
+                    <span>王昌龄</span>
+                    <span>盛唐</span>
+                </div>
+                <div class="card-content">
+                    <div class="card-line">秦时明月汉时关，万里长征人未还。</div>
+                    <div class="card-line">但使龙城飞将在，不教胡马度阴山。</div>
+                </div>
+                <div class="card-action">
+                    <a href="poetry_detail.html?name=出塞二首·其一&author=王昌龄" class="detail-btn">查看详情</a>
+                </div>
+            </div>
+
+            <!-- 诗词卡片4 -->
+            <div class="poetry-card">
+                <h3 class="card-title">凉州词二首·其一</h3>
+                <div class="card-meta">
+                    <span>王之涣</span>
+                    <span>盛唐</span>
+                </div>
+                <div class="card-content">
+                    <div class="card-line">黄河远上白云间，一片孤城万仞山。</div>
+                    <div class="card-line">羌笛何须怨杨柳，春风不度玉门关。</div>
+                </div>
+                <div class="card-action">
+                    <a href="poetry_detail.html?name=凉州词二首·其一&author=王之涣" class="detail-btn">查看详情</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 专题解读 -->
+        <div class="topic-analysis fade-in">
+            <h2 class="section-title">专题解读</h2>
+            <div class="analysis-content">
+                <p class="analysis-paragraph">
+                    盛唐边塞诗的兴盛，与当时的时代背景密不可分。盛唐国力强盛，开疆拓土，大量文人或投笔从戎，或漫游边塞，亲身经历了边塞的军旅生活与自然风光，为边塞诗的创作提供了丰富的素材。同时，盛唐开放包容的文化氛围，也让诗人能够以开阔的视野、豪迈的情怀来书写边塞题材。
+                </p>
+                <p class="analysis-paragraph">
+                    从艺术特色来看，盛唐边塞诗多采用七言歌行或七言绝句的体裁，语言雄浑奔放，意境壮阔苍凉。诗人善于运用夸张、比喻、对比等修辞手法，如岑参的“忽如一夜春风来，千树万树梨花开”，以春景喻冬雪，既写出了边塞雪景的壮美，又暗含了诗人的乐观情怀；王昌龄的“秦时明月汉时关”，以时空交错的手法，营造出历史的厚重感与战争的沧桑感。
+                </p>
+                <p class="analysis-paragraph">
+                    在情感表达上，盛唐边塞诗既有“黄沙百战穿金甲，不破楼兰终不还”的壮志豪情，也有“不知何处吹芦管，一夜征人尽望乡”的思乡之情，还有“年年战骨埋荒外，空见蒲桃入汉家”的反战思考，情感丰富而多元，展现了盛唐诗人复杂而真实的内心世界。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer fade-in">
+        <div class="footer-seal">寻蛱蝶</div>
+        <div class="footer-text">© 2026 诗词世界 · 一字一风骨，一句一乾坤</div>
+    </footer>
+
+    <script>
+        // 入场特效
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const entryMask = document.querySelector('.entry-mask');
+            const fadeInElements = document.querySelectorAll('.fade-in');
+
+            setTimeout(() => {
+                body.style.opacity = '1';
+                body.style.transition = 'opacity 1s cubic-bezier(0.22, 1, 0.36, 1)';
+                entryMask.style.opacity = '0';
+                fadeInElements.forEach(el => el.classList.add('active'));
+            }, 300);
+        });
+
+        // 筛选按钮交互
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除所有筛选按钮的active状态
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    // 给当前点击的按钮添加active
+                    this.classList.add('active');
+                    
+                    // 实际项目中可添加筛选逻辑
+                    const filterAuthor = this.textContent;
+                    console.log(`筛选作者：${filterAuthor}`);
+                    // 这里可调用接口或前端过滤诗词列表
+                });
+            });
+
+            // 收藏专题功能
+            const collectBtn = document.getElementById('collect-btn');
+            let isCollected = false;
+            
+            collectBtn.addEventListener('click', function() {
+                if (!isCollected) {
+                    this.innerHTML = '<span>★</span> 已收藏本专题';
+                    this.style.color = '#9a3838';
+                    this.style.borderColor = '#9a3838';
+                    isCollected = true;
+                    alert('收藏专题成功！');
+                } else {
+                    this.innerHTML = '<span>⭐</span> 收藏本专题';
+                    this.style.color = '#666';
+                    this.style.borderColor = 'rgba(154, 56, 56, 0.2)';
+                    isCollected = false;
+                    alert('已取消收藏专题！');
+                }
+            });
+
+            // 分享专题功能
+            const shareBtn = document.getElementById('share-btn');
+            shareBtn.addEventListener('click', function() {
+                // 模拟分享功能
+                if (navigator.share) {
+                    navigator.share({
+                        title: '盛唐边塞诗专题 - 诗词世界',
+                        url: window.location.href
+                    }).then(() => {
+                        console.log('分享成功');
+                    }).catch((err) => {
+                        console.log('分享失败：', err);
+                        alert('分享功能暂未支持，请复制链接分享！');
+                    });
+                } else {
+                    alert('分享功能暂未支持，请复制链接分享！');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

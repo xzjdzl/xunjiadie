@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诗词专题 - 诗词世界</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "KaiTi", "STKaiti", "SimSun", serif;
+        }
+
+        body {
+            color: #333;
+            background: #faf9f4;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cg fill-opacity='0.12'%3E%3Cpath fill='%238a2e2e' d='M800 800V400M350 350h900v900'/%3E%3Ccircle cx='1200' cy='200' r='200'/%3E%3Ccircle cx='300' cy='600' r='200'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(to bottom, #faf9f4 0%, #f5f1e8 100%);
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            line-height: 1.8;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        /* 入场特效 */
+        .entry-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #faf9f4;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .entry-mask::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(154, 56, 56, 0.1), rgba(250, 249, 244, 0));
+            transform: translate(-50%, -50%);
+            animation: inkSpread 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes inkSpread {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 200vw; height: 200vw; opacity: 0; }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 顶部导航栏（与创作页/首页统一） */
+        .header {
+            background: rgba(250, 249, 244, 0.98);
+            border-bottom: 1px solid rgba(154, 56, 56, 0.2);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 26px;
+            color: #9a3838;
+            font-weight: 500;
+            position: relative;
+            padding-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo::after {
+            content: "✦";
+            color: #9a3838;
+            font-size: 16px;
+            margin-left: 8px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-right: 20px;
+        }
+
+        .nav a {
+            color: #555;
+            text-decoration: none;
+            font-size: 17px;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: #9a3838;
+            border-bottom: 2px solid #9a3838;
+        }
+
+        /* 搜索框（与首页/创作页统一，功能完整） */
+        .search-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+            width: 300px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #e0d8d8;
+            border-radius: 25px;
+            background: #fff;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #9a3838;
+            box-shadow: 0 1px 5px rgba(154, 56, 56, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 6px 15px;
+            border: none;
+            border-radius: 20px;
+            background: #9a3838;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #8a2e2e;
+        }
+
+        /* 专题页面核心样式 */
+        .topic-hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .topic-hero-title {
+            font-size: 3em;
+            color: #9a3838;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .topic-hero-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 2px;
+            background: #9a3838;
+        }
+
+        .topic-hero-desc {
+            font-size: 1.2em;
+            color: #666;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* 专题分类容器 */
+        .topic-container {
+            max-width: 1200px;
+            margin: 0 auto 80px;
+            padding: 0 20px;
+        }
+
+        .topic-category {
+            margin-bottom: 50px;
+        }
+
+        .category-title {
+            font-size: 1.8em;
+            color: #9a3838;
+            margin-bottom: 30px;
+            padding-left: 15px;
+            border-left: 4px solid #9a3838;
+        }
+
+        /* 专题卡片列表 */
+        .topic-card-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        /* 专题卡片样式（可点击跳转） */
+        .topic-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(154, 56, 56, 0.1);
+        }
+
+        .topic-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: all 0.4s;
+        }
+
+        .topic-card:hover .topic-card-img {
+            transform: scale(1.05);
+        }
+
+        .topic-card-content {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topic-card-title {
+            font-size: 1.4em;
+            color: #9a3838;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .topic-card-desc {
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .topic-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .topic-card-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .topic-card-more {
+            color: #9a3838;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .topic-card-more:hover {
+            color: #8a2e2e;
+        }
+
+        /* 跳转箭头装饰 */
+        .topic-card::after {
+            content: "→";
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            color: #9a3838;
+            font-size: 1.2em;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .topic-card:hover::after {
+            opacity: 1;
+            transform: translateX(5px);
+        }
+
+        /* 搜索结果容器（新增） */
+        .search-results {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .search-results-title {
+            font-size: 1.6em;
+            color: #9a3838;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid #9a3838;
+        }
+
+        .search-result-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* 创作作品/草稿搜索结果卡片（与创作页一致） */
+        .search-result-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid rgba(154, 56, 56, 0.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-result-card-title {
+            font-size: 1.2em;
+            color: #9a3838;
+            margin-bottom: 10px;
+        }
+
+        .search-result-card-type {
+            font-size: 0.8em;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .search-result-card-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            max-height: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-result-btn {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .search-result-load {
+            background: #f5f1e8;
+            color: #9a3838;
+        }
+
+        .search-result-load:hover {
+            background: #9a3838;
+            color: #fff;
+        }
+
+        .search-result-delete {
+            background: #f8f0f0;
+            color: #c05050;
+        }
+
+        .search-result-delete:hover {
+            background: #c05050;
+            color: #fff;
+        }
+
+        /* 底部样式（统一风格） */
+        .footer {
+            background: rgba(250,249,244,0.95);
+            border-top: 1px solid rgba(154, 56, 56, 0.1);
+            padding: 40px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .footer-seal {
+            width: 70px;
+            height: 70px;
+            border: 2px solid #9a3838;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: #9a3838;
+            font-size: 16px;
+            transform: rotate(-6deg);
+            background: rgba(154,56,56,0.05);
+        }
+
+        .footer-text {
+            font-size: 15px;
+            color: #888;
+        }
+
+        /* 提示信息 */
+        .tip-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(154, 56, 56, 0.9);
+            color: #fff;
+            border-radius: 8px;
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+
+        .tip-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 10px 20px;
+            }
+
+            .nav {
+                margin-right: 0;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .search-container {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .topic-hero-title {
+                font-size: 2.2em;
+            }
+
+            .topic-hero {
+                padding: 40px 20px 30px;
+            }
+
+            .topic-hero-desc {
+                font-size: 1em;
+            }
+
+            .category-title {
+                font-size: 1.5em;
+            }
+
+            .topic-card-list {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .topic-card-img {
+                height: 180px;
+            }
+
+            .search-result-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 入场特效遮罩层 -->
+    <div class="entry-mask"></div>
+
+    <!-- 顶部导航（与首页/创作页统一） -->
+    <header class="header fade-in">
+        <div class="header-container">
+            <div class="logo">诗词世界</div>
+            <nav class="nav">
+                <a href="首页.html">首页</a>
+                <a href="热点榜单.html">热点榜单</a>
+                <a href="诗词专题.html" class="active">诗词专题</a>
+                <a href="分类筛选.html">分类筛选</a>
+                <a href="个人创作.html">诗词创作</a>
+            </nav>
+            <!-- 搜索框（与首页统一，功能完整） -->
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索作者、专题">
+                <button class="search-btn" id="searchBtn">搜索</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 提示信息 -->
+    <div class="tip-message" id="tipMessage">操作成功！</div>
+
+    <!-- 搜索结果容器（新增） -->
+    <section class="search-results fade-in" id="searchResults">
+        <h2 class="search-results-title" id="searchResultTitle">搜索结果：<span id="searchKeyword"></span></h2>
+        <div class="search-result-list" id="searchResultList">
+            <!-- 搜索结果动态生成 -->
+        </div>
+    </section>
+
+    <!-- 专题页面核心内容 -->
+    <section class="topic-hero fade-in" id="topicHero">
+        <h1 class="topic-hero-title">诗词专题</h1>
+        <p class="topic-hero-desc">
+            诗词是中华文化之瑰宝，穿越千年时光，依然熠熠生辉。
+            这里汇聚了不同主题、不同风格的诗词专题，带你领略中华诗词的万千气象，
+            感受文字背后的山河岁月与人文情怀。
+        </p>
+    </section>
+
+    <!-- 专题分类列表 -->
+    <section class="topic-container fade-in" id="topicContainer">
+        <!-- 四季风光专题 -->
+        <div class="topic-category">
+            <h2 class="category-title">四季风光</h2>
+            <div class="topic-card-list">
+                <!-- 春之韵专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-spring.html'">
+                    <img src="https://picsum.photos/id/1000/800/600" alt="春之韵" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">春之韵 · 万物复苏</h3>
+                        <p class="topic-card-desc">
+                            春风又绿江南岸，明月何时照我还。
+                            收录历代咏春名篇，感受草长莺飞、繁花似锦的春日盛景，
+                            体会诗人笔下的春日情思。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 48 首</span>
+                            <a href="topic-spring.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 夏之盛专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-summer.html'">
+                    <img src="https://picsum.photos/id/1019/800/600" alt="夏之盛" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">夏之盛 · 蝉鸣荷香</h3>
+                        <p class="topic-card-desc">
+                            接天莲叶无穷碧，映日荷花别样红。
+                            精选夏日诗词佳作，描绘蝉鸣阵阵、荷风送香的盛夏景致，
+                            品味酷暑中的清凉意境。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 42 首</span>
+                            <a href="topic-summer.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 秋之思专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-autumn.html'">
+                    <img src="https://picsum.photos/id/1038/800/600" alt="秋之思" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">秋之思 · 月满西楼</h3>
+                        <p class="topic-card-desc">
+                            但愿人长久，千里共婵娟。
+                            汇集咏秋经典诗词，感受秋风萧瑟、月满西楼的秋日意境，
+                            体会诗人的秋思与乡愁。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 56 首</span>
+                            <a href="topic-autumn.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 冬之寂专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-winter.html'">
+                    <img src="https://picsum.photos/id/1036/800/600" alt="冬之寂" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">冬之寂 · 雪落无声</h3>
+                        <p class="topic-card-desc">
+                            孤舟蓑笠翁，独钓寒江雪。
+                            精选冬日咏雪名篇，描绘银装素裹、万籁俱寂的冬日风光，
+                            感受寒冬中的诗意与坚守。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 38 首</span>
+                            <a href="topic-winter.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 人生情怀专题 -->
+        <div class="topic-category">
+            <h2 class="category-title">人生情怀</h2>
+            <div class="topic-card-list">
+                <!-- 壮志豪情专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-ambition.html'">
+                    <img src="https://picsum.photos/id/1015/800/600" alt="壮志豪情" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">壮志豪情 · 气吞山河</h3>
+                        <p class="topic-card-desc">
+                            人生自古谁无死，留取丹心照汗青。
+                            收录豪放派诗词佳作，感受诗人的家国情怀与凌云壮志，
+                            体会金戈铁马、气吞山河的英雄气概。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 62 首</span>
+                            <a href="topic-ambition.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 离愁别绪专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-separation.html'">
+                    <img src="https://picsum.photos/id/1018/800/600" alt="离愁别绪" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">离愁别绪 · 天涯相望</h3>
+                        <p class="topic-card-desc">
+                            劝君更尽一杯酒，西出阳关无故人。
+                            精选送别怀人诗词，描绘离别之苦、思念之深，
+                            体会古人的离别情怀与真挚情谊。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 49 首</span>
+                            <a href="topic-separation.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 田园闲居专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-countryside.html'">
+                    <img src="https://picsum.photos/id/1048/800/600" alt="田园闲居" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">田园闲居 · 悠然自得</h3>
+                        <p class="topic-card-desc">
+                            采菊东篱下，悠然见南山。
+                            汇集田园诗词名篇，感受归隐田园、悠然自得的生活情趣，
+                            体会诗人对自然与自由的向往。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 53 首</span>
+                            <a href="topic-countryside.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 名家经典专题 -->
+        <div class="topic-category">
+            <h2 class="category-title">名家经典</h2>
+            <div class="topic-card-list">
+                <!-- 李白专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-libai.html'">
+                    <img src="https://picsum.photos/id/1025/800/600" alt="李白诗魂" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">诗仙李白 · 酒入豪肠</h3>
+                        <p class="topic-card-desc">
+                            天生我材必有用，千金散尽还复来。
+                            全面收录李白经典诗作，感受诗仙的浪漫情怀与狂放不羁，
+                            领略盛唐气象与谪仙人的绝代风华。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 86 首</span>
+                            <a href="topic-libai.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 杜甫专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-dufu.html'">
+                    <img src="https://picsum.photos/id/1074/800/600" alt="杜甫诗圣" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">诗圣杜甫 · 忧国忧民</h3>
+                        <p class="topic-card-desc">
+                            安得广厦千万间，大庇天下寒士俱欢颜。
+                            精选杜甫传世佳作，感受诗圣的家国情怀与沉郁顿挫，
+                            体会安史之乱中的民生疾苦与赤子之心。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 78 首</span>
+                            <a href="topic-dufu.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 苏轼专题 -->
+                <div class="topic-card" onclick="window.location.href='topic-sushi.html'">
+                    <img src="https://picsum.photos/id/1082/800/600" alt="苏轼词韵" class="topic-card-img">
+                    <div class="topic-card-content">
+                        <h3 class="topic-card-title">东坡居士 · 旷达人生</h3>
+                        <p class="topic-card-desc">
+                            一蓑烟雨任平生，也无风雨也无晴。
+                            收录苏轼诗词文赋，感受东坡居士的豁达与才情，
+                            体会他在人生起伏中的旷达心境与人生智慧。
+                        </p>
+                        <div class="topic-card-meta">
+                            <span class="topic-card-count">✍️ 收录诗词 92 首</span>
+                            <a href="topic-sushi.html" class="topic-card-more">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="footer fade-in">
+        <div class="footer-seal">寻蛱蝶</div>
+        <div class="footer-text">© 2026 诗词世界 · 一字一风骨，一句一乾坤</div>
+    </footer>
+
+    <script>
+        // 入场特效
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const entryMask = document.querySelector('.entry-mask');
+            const fadeInElements = document.querySelectorAll('.fade-in');
+
+            setTimeout(() => {
+                body.style.opacity = '1';
+                body.style.transition = 'opacity 1s cubic-bezier(0.22, 1, 0.36, 1)';
+                entryMask.style.opacity = '0';
+                fadeInElements.forEach(el => el.classList.add('active'));
+            }, 300);
+        });
+
+        // 完整搜索功能（与创作页一致，支持搜索专题+创作作品+草稿）
+        document.addEventListener('DOMContentLoaded', function() {
+            // 元素获取
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const tipMessage = document.getElementById('tipMessage');
+            const searchResults = document.getElementById('searchResults');
+            const searchResultTitle = document.getElementById('searchResultTitle');
+            const searchKeyword = document.getElementById('searchKeyword');
+            const searchResultList = document.getElementById('searchResultList');
+            const topicHero = document.getElementById('topicHero');
+            const topicContainer = document.getElementById('topicContainer');
+
+            // 存储键名定义（与创作页一致）
+            const SAVED_KEY = 'poetry_create_saved'; // 创作作品
+            const DRAFT_KEY = 'poetry_create_drafts'; // 草稿
+
+            // 显示提示信息
+            function showTip(text) {
+                tipMessage.textContent = text;
+                tipMessage.classList.add('show');
+                setTimeout(() => {
+                    tipMessage.classList.remove('show');
+                }, 2000);
+            }
+
+            // 加载已保存的作品到创作区（与创作页逻辑一致）
+            function loadSavedWork(workId) {
+                // 跳转到创作页并加载作品（实际项目可通过URL传参实现）
+                window.location.href = `create.html?load=${workId}&type=saved`;
+                showTip('正在跳转到创作页加载作品...');
+            }
+
+            // 删除已保存的作品（与创作页逻辑一致）
+            function deleteSavedWork(workId) {
+                if (!confirm('确定要删除该作品吗？删除后无法恢复！')) {
+                    return;
+                }
+
+                let savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                savedWorks = savedWorks.filter(work => work.id !== workId);
+                localStorage.setItem(SAVED_KEY, JSON.stringify(savedWorks));
+                
+                // 重新执行搜索，更新结果
+                doSearch(searchInput.value.trim());
+                showTip('作品已成功删除！');
+            }
+
+            // 加载草稿到创作区（与创作页逻辑一致）
+            function loadDraft(draftId) {
+                window.location.href = `create.html?load=${draftId}&type=draft`;
+                showTip('正在跳转到创作页加载草稿...');
+            }
+
+            // 删除草稿（与创作页逻辑一致）
+            function deleteDraft(draftId) {
+                if (!confirm('确定要删除这份草稿吗？')) {
+                    return;
+                }
+
+                let drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                drafts = drafts.filter(draft => draft.id !== draftId);
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+                
+                // 重新执行搜索，更新结果
+                doSearch(searchInput.value.trim());
+                showTip('草稿已成功删除！');
+            }
+
+            // 搜索专题（新增）
+            function searchTopics(keyword) {
+                const topics = [
+                    { id: 'spring', title: '春之韵 · 万物复苏', desc: '春风又绿江南岸，明月何时照我还。收录历代咏春名篇', type: 'topic' },
+                    { id: 'summer', title: '夏之盛 · 蝉鸣荷香', desc: '接天莲叶无穷碧，映日荷花别样红。精选夏日诗词佳作', type: 'topic' },
+                    { id: 'autumn', title: '秋之思 · 月满西楼', desc: '但愿人长久，千里共婵娟。汇集咏秋经典诗词', type: 'topic' },
+                    { id: 'winter', title: '冬之寂 · 雪落无声', desc: '孤舟蓑笠翁，独钓寒江雪。精选冬日咏雪名篇', type: 'topic' },
+                    { id: 'ambition', title: '壮志豪情 · 气吞山河', desc: '人生自古谁无死，留取丹心照汗青。收录豪放派诗词佳作', type: 'topic' },
+                    { id: 'separation', title: '离愁别绪 · 天涯相望', desc: '劝君更尽一杯酒，西出阳关无故人。精选送别怀人诗词', type: 'topic' },
+                    { id: 'countryside', title: '田园闲居 · 悠然自得', desc: '采菊东篱下，悠然见南山。汇集田园诗词名篇', type: 'topic' },
+                    { id: 'libai', title: '诗仙李白 · 酒入豪肠', desc: '天生我材必有用，千金散尽还复来。全面收录李白经典诗作', type: 'topic' },
+                    { id: 'dufu', title: '诗圣杜甫 · 忧国忧民', desc: '安得广厦千万间，大庇天下寒士俱欢颜。精选杜甫传世佳作', type: 'topic' },
+                    { id: 'sushi', title: '东坡居士 · 旷达人生', desc: '一蓑烟雨任平生，也无风雨也无晴。收录苏轼诗词文赋', type: 'topic' }
+                ];
+
+                return topics.filter(topic => 
+                    topic.title.includes(keyword) || 
+                    topic.desc.includes(keyword)
+                );
+            }
+
+            // 核心搜索逻辑（整合创作页+专题页）
+            function doSearch(keyword) {
+                if (!keyword) {
+                    // 清空搜索关键词，显示原页面内容
+                    searchResults.style.display = 'none';
+                    topicHero.style.display = 'block';
+                    topicContainer.style.display = 'block';
+                    showTip('请输入搜索关键词');
+                    return;
+                }
+
+                // 隐藏原专题内容，显示搜索结果
+                topicHero.style.display = 'none';
+                topicContainer.style.display = 'none';
+                searchResults.style.display = 'block';
+                searchKeyword.textContent = keyword;
+
+                // 1. 搜索专题
+                const matchedTopics = searchTopics(keyword);
+                
+                // 2. 搜索创作作品
+                const savedWorks = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                const matchedSaved = savedWorks.filter(work => 
+                    work.title.includes(keyword) || 
+                    work.content.includes(keyword) || 
+                    (work.note && work.note.includes(keyword))
+                );
+                
+                // 3. 搜索草稿
+                const drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]');
+                const matchedDrafts = drafts.filter(draft => 
+                    draft.title.includes(keyword) || 
+                    draft.content.includes(keyword) || 
+                    (draft.note && draft.note.includes(keyword))
+                );
+
+                // 生成搜索结果HTML
+                let resultHtml = '';
+
+                // 添加专题搜索结果
+                if (matchedTopics.length > 0) {
+                    matchedTopics.forEach(topic => {
+                        resultHtml += `
+                            <div class="search-result-card">
+                                <h3 class="search-result-card-title">${topic.title}</h3>
+                                <div class="search-result-card-type">【诗词专题】</div>
+                                <div class="search-result-card-content">${topic.desc}</div>
+                                <div class="search-result-card-actions">
+                                    <button class="search-result-btn search-result-load" onclick="window.location.href='topic-${topic.id}.html'">查看专题</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                // 添加创作作品搜索结果
+                if (matchedSaved.length > 0) {
+                    matchedSaved.forEach(work => {
+                        // 截取内容预览
+                        const contentPreview = work.content.length > 100 
+                            ? work.content.substring(0, 100) + '...' 
+                            : work.content;
+                        
+                        resultHtml += `
+                            <div class="search-result-card">
+                                <h3 class="search-result-card-title">${work.title}</h3>
+                                <div class="search-result-card-type">【我的创作】 ${work.saveTime}</div>
+                                <div class="search-result-card-content">${contentPreview}</div>
+                                <div class="search-result-card-actions">
+                                    <button class="search-result-btn search-result-load" onclick="loadSavedWork(${work.id})">加载编辑</button>
+                                    <button class="search-result-btn search-result-delete" onclick="deleteSavedWork(${work.id})">删除</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                // 添加草稿搜索结果
+                if (matchedDrafts.length > 0) {
+                    matchedDrafts.forEach(draft => {
+                        const contentPreview = draft.content.length > 100 
+                            ? draft.content.substring(0, 100) + '...' 
+                            : draft.content;
+                        
+                        resultHtml += `
+                            <div class="search-result-card">
+                                <h3 class="search-result-card-title">${draft.title}</h3>
+                                <div class="search-result-card-type">【创作草稿】 ${draft.createTime}</div>
+                                <div class="search-result-card-content">${contentPreview}</div>
+                                <div class="search-result-card-actions">
+                                    <button class="search-result-btn search-result-load" onclick="loadDraft(${draft.id})">加载编辑</button>
+                                    <button class="search-result-btn search-result-delete" onclick="deleteDraft(${draft.id})">删除</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                // 无搜索结果
+                if (matchedTopics.length === 0 && matchedSaved.length === 0 && matchedDrafts.length === 0) {
+                    resultHtml = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #999;">
+                            未找到“${keyword}”相关内容
+                        </div>
+                    `;
+                    showTip(`未找到“${keyword}”相关内容`);
+                } else {
+                    showTip(`找到 ${matchedTopics.length + matchedSaved.length + matchedDrafts.length} 个相关结果`);
+                }
+
+                // 更新搜索结果
+                searchResultList.innerHTML = resultHtml;
+            }
+
+            // 初始化搜索功能
+            function initSearch() {
+                // 搜索按钮点击事件
+                searchBtn.addEventListener('click', function() {
+                    const keyword = searchInput.value.trim();
+                    doSearch(keyword);
+                });
+
+                // 回车触发搜索
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        doSearch(searchInput.value.trim());
+                    }
+                });
+
+                // 输入框清空时恢复原页面
+                searchInput.addEventListener('input', function() {
+                    if (this.value.trim() === '') {
+                        searchResults.style.display = 'none';
+                        topicHero.style.display = 'block';
+                        topicContainer.style.display = 'block';
+                    }
+                });
+            }
+
+            // 初始化
+            initSearch();
+
+            // 检测URL参数，支持从创作页跳转回来
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery) {
+                searchInput.value = searchQuery;
+                doSearch(searchQuery);
+            }
+        });
+    </script>
+</body>
+</html>
